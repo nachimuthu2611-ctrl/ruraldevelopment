@@ -1,0 +1,17 @@
+{
+  "name": "edurajportal",
+  "version": "1.0.0",
+  "description": "EduRaj learning portal with AI features",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

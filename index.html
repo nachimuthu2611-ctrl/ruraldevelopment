@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduRaj Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#070d1b;--accent:#00eaff;--accent2:#7b61ff;--glass:rgba(255,255,255,0.08);--muted:rgba(255,255,255,0.7);}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:radial-gradient(circle at 20% 20%,#0a1528,#050a14);color:#eaf6ff;min-height:100vh;padding:20px;}
+header{position:fixed;top:15px;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#051033;font-family:'Orbitron',sans-serif;font-weight:700;z-index:10;}
+.hidden{display:none;}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,0.5);margin:20px auto;max-width:1100px;}
+h2,h3{font-family:'Orbitron',sans-serif;color:var(--accent);margin-bottom:10px;}
+input,select,textarea{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.4);color:#fff;margin-bottom:12px;width:100%;}
+button{padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#051033;font-weight:700;cursor:pointer;margin-top:8px;}
+.flex{display:flex;flex-wrap:wrap;gap:15px;}
+.subject-card{flex:1 1 250px;background:rgba(255,255,255,0.05);padding:15px;border-radius:12px;cursor:pointer;transition:.2s;}
+.subject-card:hover{transform:translateY(-4px);}
+.note-link{display:block;margin:6px 0;color:var(--accent);}
+.career-box{margin-top:10px;font-size:0.9em;color:var(--muted);}
+canvas{background:rgba(255,255,255,0.05);border-radius:12px;padding:10px;}
+/* Login */
+.login-card{width:100%;max-width:400px;background:var(--glass);padding:24px;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,0.6);backdrop-filter:blur(10px);margin:100px auto;}
+.tabs{display:flex;justify-content:space-between;margin-bottom:20px;}
+.tab{flex:1;text-align:center;padding:10px;cursor:pointer;font-weight:600;border-bottom:2px solid transparent;transition:.2s;}
+.tab.active{border-color:var(--accent);color:var(--accent);}
+form{display:none;flex-direction:column;}
+form.active{display:flex;}
+.credentials{margin-top:18px;font-size:0.9em;color:var(--muted);}
+.chat-log{height:160px;overflow:auto;padding:8px;background:rgba(0,0,0,0.25);border-radius:8px;}
+.chat-msg{margin:8px 0;padding:8px;border-radius:8px;}
+.chat-msg.user{background:linear-gradient(90deg, rgba(0,234,255,0.08), rgba(123,97,255,0.03));}
+.chat-msg.bot{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);}
+iframe{border-radius:8px;margin:6px 0;}
+/* Floating AI Chat */
+#aiBtn{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:50%;width:60px;height:60px;box-shadow:0 6px 20px rgba(0,0,0,0.6);cursor:pointer;font-size:26px;color:#051033;z-index:99;}
+#aiPopup{position:fixed;bottom:90px;right:20px;width:300px;max-height:400px;display:none;flex-direction:column;background:var(--glass);backdrop-filter:blur(10px);border-radius:16px;padding:12px;z-index:98;box-shadow:0 6px 24px rgba(0,0,0,0.7);}
+#aiPopup .chat-log{height:250px;}
+#aiPopup input{width:100%;margin-top:6px;}
+</style>
+</head>
+<body>
+<header>EduRaj Portal</header>
+
+<!-- LOGIN -->
+<div id="loginCard" class="login-card">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('student')">Student</div>
+    <div class="tab" onclick="switchTab('teacher')">Teacher</div>
+  </div>
+  <form id="studentForm" class="active">
+    <input type="text" id="stuUser" placeholder="Student Username">
+    <input type="password" id="stuPass" placeholder="Password">
+    <button type="button" onclick="login('student')">Login as Student</button>
+  </form>
+  <form id="teacherForm">
+    <input type="text" id="teachUser" placeholder="Teacher Username">
+    <input type="password" id="teachPass" placeholder="Password">
+    <button type="button" onclick="login('teacher')">Login as Teacher</button>
+  </form>
+  <div class="credentials">
+    Student → <b>student1 / stud123</b><br>
+    Teacher → <b>teacher1 / teach123</b>
+  </div>
+</div>
+
+<!-- STUDENT DASH -->
+<div id="studentDash" class="hidden">
+  <div class="card"><h2>Welcome Student</h2><button onclick="logout()">Logout</button></div>
+  <div class="card"><h3>Subjects</h3><div id="subjectList" class="flex"></div></div>
+  <div class="card"><h3>Performance History</h3><ul id="performanceList"></ul></div>
+</div>
+
+<!-- TEACHER DASH -->
+<div id="teacherDash" class="hidden">
+  <div class="card"><h2>Welcome Teacher</h2><button onclick="logout()">Logout</button></div>
+  <div class="card">
+    <h3>Manage Subjects</h3>
+    <select id="subjectSelect"></select>
+    <input id="videoUrl" placeholder="YouTube/Video URL"><button onclick="addVideo()">Add Video</button>
+    <input id="noteFile" type="file"><button onclick="uploadNote()">Upload Note</button>
+    <textarea id="careerText" placeholder="Career Info (skills + jobs)"></textarea><button onclick="saveCareer()">Save Career Info</button>
+  </div>
+  <div class="card">
+    <h3>Create Test</h3>
+    <input id="testTitle" placeholder="Test Title">
+    <input id="testQ" placeholder="Question">
+    <input id="optA" placeholder="Option A"><input id="optB" placeholder="Option B">
+    <input id="optC" placeholder="Option C"><input id="optD" placeholder="Option D">
+    <input id="correct" placeholder="Correct Option (A/B/C/D)">
+    <button onclick="createTest()">Add Test</button>
+  </div>
+  <div class="card">
+    <h3>Analytics</h3>
+    <canvas id="chart" height="200"></canvas><br>
+    <button onclick="exportCSV()">Export CSV</button>
+  </div>
+</div>
+
+<!-- SUBJECT DETAIL -->
+<div id="subjectDetail" class="hidden card">
+  <h2 id="subTitle"></h2>
+  <div id="careerInfo" class="career-box"></div>
+  <h3>Videos</h3><div id="videoList"></div>
+  <h3>Notes</h3><div id="noteList"></div>
+  <h3>Tests</h3><div id="testList"></div>
+  <button onclick="backToSubjects()">Back</button>
+</div>
+
+<!-- Floating AI -->
+<button id="aiBtn" onclick="toggleAI()">🤖</button>
+<div id="aiPopup">
+  <h3>EduRaj AI</h3>
+  <div id="aiLog" class="chat-log"></div>
+  <input id="aiInput" placeholder="Ask AI anything..." onkeydown="if(event.key==='Enter')aiSend()">
+  <button onclick="aiSend()">Send</button>
+</div>
+
+<script>
+// ==== DATA ====
+let users={teacher1:"teach123",student1:"stud123"};
+let role="",currentSubject="";
+let db=JSON.parse(localStorage.getItem("edurajDB"))||{subjects:{}};
+// preload subjects
+if(Object.keys(db.subjects).length===0){
+ const subs=[
+  ["Device & Interface Basics","Skills: Digital literacy, troubleshooting. Jobs: Any modern job.","https://www.youtube.com/embed/KnAAk3J8V6w"],
+  ["Typing & Text Input","Skills: Typing, communication. Jobs: Data Entry.","https://www.youtube.com/embed/mbm9nQ36c1o"],
+  ["Internet Introduction","Skills: Info retrieval. Jobs: Research Assistant.","https://www.youtube.com/embed/4Z4XHqX2OXk"],
+  ["Basic Creativity","Skills: Graphic design basics. Jobs: Designer."],
+  ["Word & Text Editing","Skills: Docs, formatting. Jobs: Writer."],
+  ["Practical Internet","Skills: Research. Jobs: Virtual Assistant."],
+  ["Digital Presentations","Skills: Storytelling. Jobs: Trainer."],
+  ["Basic Data (Excel)","Skills: Data. Jobs: Clerk.","https://www.youtube.com/embed/Vl0H-qTclOg"],
+  ["Introduction to Coding","Skills: Logic. Jobs: Developer."],
+  ["Digital Safety","Skills: Cybersecurity. Jobs: IT Support."],
+  ["Freelancing","Skills: Networking. Jobs: Freelancer."],
+  ["Advanced Content Creation","Skills: Video editing. Jobs: Social Media Manager."],
+  ["AI & Future Tech","Skills: Tech literacy. Jobs: AI Prompt Engineer.","https://www.youtube.com/embed/2ePf9rue1Ao"],
+  ["E-commerce","Skills: Sales. Jobs: Digital Marketer."]
+ ];
+ subs.forEach(s=>{
+   db.subjects[s[0]]={videos:s[2]?[s[2]]:[],notes:[],tests:[],career:s[1]};
+ });
+ saveDB();
+}
+if(!db.scores){db.scores={student1:[]}; saveDB();}
+function saveDB(){localStorage.setItem("edurajDB",JSON.stringify(db));}
+
+// ==== LOGIN ====
+function switchTab(r){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('form').forEach(f=>f.classList.remove('active'));
+if(r==='student'){document.querySelectorAll('.tab')[0].classList.add('active');document.getElementById('studentForm').classList.add('active');}
+else{document.querySelectorAll('.tab')[1].classList.add('active');document.getElementById('teacherForm').classList.add('active');}}
+function login(r){
+ let u=r==='student'?stuUser.value:teachUser.value;let p=r==='student'?stuPass.value:teachPass.value;
+ if(users[u]&&users[u]===p){role=r;loginCard.classList.add("hidden");if(r==="student")showStudent();else showTeacher();}
+ else alert("Invalid credentials");
+}
+function logout(){location.reload();}
+
+// ==== STUDENT ====
+function showStudent(){studentDash.classList.remove("hidden");subjectList.innerHTML="";
+ Object.keys(db.subjects).forEach(s=>{let d=document.createElement("div");d.className="subject-card";d.innerText=s;d.onclick=()=>openSubject(s);subjectList.appendChild(d);});
+ renderPerf();}
+function renderPerf(){performanceList.innerHTML="";db.scores.student1.forEach(sc=>{let li=document.createElement("li");li.innerText=`${sc.subject}: ${sc.score}%`;performanceList.appendChild(li);});}
+function openSubject(sub){currentSubject=sub;studentDash.classList.add("hidden");subjectDetail.classList.remove("hidden");subTitle.innerText=sub;careerInfo.innerText=db.subjects[sub].career;renderSubjectDetail();}
+function renderSubjectDetail(){let sub=db.subjects[currentSubject];videoList.innerHTML="";sub.videos.forEach(url=>{let i=document.createElement("iframe");i.width=300;i.height=200;i.src=url;videoList.appendChild(i);});noteList.innerHTML="";sub.notes.forEach(f=>{let a=document.createElement("a");a.href=f.url;a.innerText=f.name;a.download=f.name;a.className="note-link";noteList.appendChild(a);});testList.innerHTML="";sub.tests.forEach((tst,i)=>{let b=document.createElement("button");b.innerText=tst.title;b.onclick=()=>takeTest(i);testList.appendChild(b);});}
+function backToSubjects(){subjectDetail.classList.add("hidden");studentDash.classList.remove("hidden");}
+function takeTest(i){let tst=db.subjects[currentSubject].tests[i];let ans=prompt(`${tst.q}\nA.${tst.a} B.${tst.b} C.${tst.c} D.${tst.d}`);let score=(ans&&ans.toUpperCase()==tst.correct)?100:0;db.scores.student1.push({subject:currentSubject,score:score});saveDB();alert("You scored "+score+"%");renderPerf();}
+
+// ==== TEACHER ====
+function showTeacher(){teacherDash.classList.remove("hidden");subjectSelect.innerHTML="";Object.keys(db.subjects).forEach(s=>{let o=document.createElement("option");o.value=s;o.innerText=s;subjectSelect.appendChild(o);});renderChart();}
+function addVideo(){let sub=subjectSelect.value;let url=videoUrl.value;if(url){db.subjects[sub].videos.push(url);saveDB();alert("Video added");}}
+function uploadNote(){let sub=subjectSelect.value;let f=noteFile.files[0];if(f){let r=new FileReader();r.onload=e=>{db.subjects[sub].notes.push({name:f.name,url:e.target.result});saveDB();alert("Note uploaded");};r.readAsDataURL(f);}}
+function saveCareer(){db.subjects[subjectSelect.value].career=careerText.value;saveDB();alert("Career info updated");}
+function createTest(){let s=subjectSelect.value;let tst={title:testTitle.value,q:testQ.value,a:optA.value,b:optB.value,c:optC.value,d:optD.value,correct:correct.value.toUpperCase()};db.subjects[s].tests.push(tst);saveDB();alert("Test created");}
+function renderChart(){let ctx=chart;let dataBy={};db.scores.student1.forEach(sc=>{if(!dataBy[sc.subject])dataBy[sc.subject]=[];dataBy[sc.subject].push(sc.score);});let labels=Object.keys(db.subjects);let avg=labels.map(s=>{let arr=dataBy[s]||[];return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;});new Chart(ctx,{type:'bar',data:{labels:labels,datasets:[{label:'Avg Score %',data:avg,backgroundColor:'#00eaff'}]},options:{scales:{y:{beginAtZero:true,max:100}}}});}
+function exportCSV(){let rows=[["Subject","Score"]];db.scores.student1.forEach(sc=>rows.push([sc.subject,sc.score]));let csv=rows.map(r=>r.join(",")).join("\n");let blob=new Blob([csv],{type:"text/csv"});let url=URL.createObjectURL(blob);let a=document.createElement("a");a.href=url;a.download="scores.csv";a.click();}
+
+// ==== AI CHAT ====
+async function askAI(prompt){const res=await fetch("http://localhost:3000/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:`You are EduRaj AI Assistant helping ${role}s with guidance.`},{role:"user",content:prompt}]})});const data=await res.json();return data.choices[0].message.content;}
+function toggleAI(){aiPopup.style.display=aiPopup.style.display==="flex"?"none":"flex";}
+async function aiSend(){let q=aiInput.value.trim();if(!q)return;aiLog.innerHTML+=`<div class="chat-msg user">${q}</div>`;aiInput.value="";let reply=await askAI(q);aiLog.innerHTML+=`<div class="chat-msg bot">🤖 ${reply}</div>`;aiLog.scrollTop=aiLog.scrollHeight;}
+</script>
+</body>
+</html>
